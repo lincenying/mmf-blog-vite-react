@@ -8,11 +8,9 @@ export default function About() {
     const dispatch = useDispatch()
 
     useMount(async () => {
-        console.log('about useMount: start')
         if (trending.data.length === 0) {
             dispatch(await getTrending())
         }
-        console.log('about useMount: end')
     })
 
     return (

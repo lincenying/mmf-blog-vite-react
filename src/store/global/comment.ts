@@ -5,6 +5,7 @@ import type { Comment, CommentStore } from '@/types'
 import { createSlice } from '@reduxjs/toolkit'
 import api from '@/api'
 import { errConfig, setMessage } from '.'
+import { mergePagedList } from '../paged-list'
 
 const initialState: CommentStore = {
     lists: {
@@ -19,23 +20,15 @@ export const slice = createSlice({
     name: 'comment',
     initialState,
     reducers: {
-        recevieCommentList: (state, action: PayloadAction<Record<string, any>>) => {
+        receiveCommentList: (state, action: PayloadAction<{ list?: Comment[], pathname?: string, hasNext?: number | boolean, hasPrev?: number | boolean, page?: number }>) => {
             const { list, pathname, hasNext, hasPrev, page } = action.payload
-            let data
-            if (page === 1) {
-                data = [].concat(list)
-            }
-
-            else {
-                data = state.lists.data.concat(list)
-            }
-
+            const merged = mergePagedList(state.lists.data, { list, page })
             state.lists = {
-                data,
-                hasNext,
-                hasPrev,
-                page: page + 1,
-                pathname,
+                data: merged.data,
+                hasNext: hasNext ? 1 : 0,
+                hasPrev: hasPrev ? 1 : 0,
+                page: merged.page,
+                pathname: pathname || '',
             }
         },
         insertCommentItem: (state, action: PayloadAction<Comment>) => {
@@ -57,12 +50,12 @@ export const slice = createSlice({
     },
 })
 
-export const { recevieCommentList, insertCommentItem, deleteComment, recoverComment } = slice.actions
+export const { receiveCommentList, insertCommentItem, deleteComment, recoverComment } = slice.actions
 
 export async function getCommentList(config: Record<string, any>) {
     const { code, data } = await api.get<ResDataLists<Comment>>('frontend/comment/list', config)
     if (code === 200) {
-        return recevieCommentList({ ...data, ...config })
+        return receiveCommentList({ ...(data ?? {}), ...config })
     }
 
     return setMessage(errConfig)

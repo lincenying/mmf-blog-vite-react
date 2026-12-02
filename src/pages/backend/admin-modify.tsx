@@ -20,9 +20,7 @@ function AdminModify() {
     })
 
     useMount(async () => {
-        console.log('admin-modify useMount: start')
         dispatch(await getAdminItem({ id: params.id }))
-        console.log('admin-modify useMount: end')
     })
 
     const prevAdmin = usePrevious(admin)

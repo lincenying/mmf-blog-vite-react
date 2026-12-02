@@ -5,6 +5,7 @@ import type { Article, ArticleStoreList } from '@/types'
 import { createSlice } from '@reduxjs/toolkit'
 import api from '@/api'
 import { errConfig, setMessage } from '../global'
+import { mergePagedList } from '../paged-list'
 
 const initialState: { lists: ArticleStoreList } = {
     lists: {
@@ -19,14 +20,20 @@ export const slice = createSlice({
     name: 'topics',
     initialState,
     reducers: {
-        receiveTopics: (state, action: PayloadAction<Record<string, any>>) => {
+        receiveTopics: (state, action: PayloadAction<{ list?: Article[], hasNext?: number | boolean, page?: number, pathname?: string }>) => {
             const { list, hasNext, page, pathname } = action.payload
-            const lists = page === 1 ? [].concat(list) : state.lists.data.concat(list)
+            const merged = mergePagedList(state.lists.data, { list, page })
             state.lists = {
-                data: lists,
-                hasNext,
-                page,
-                pathname,
+                data: merged.data,
+                hasNext: hasNext ? 1 : 0,
+                page: merged.page,
+                pathname: pathname || '',
+            }
+        },
+        increaseTopicsCommentCount: (state, action: PayloadAction<string>) => {
+            const obj = state.lists.data.find(item => item._id === action.payload)
+            if (obj) {
+                obj.comment_count += 1
             }
         },
         updateTopicsLikeState: (state, action: PayloadAction<string>) => {
@@ -39,12 +46,12 @@ export const slice = createSlice({
     },
 })
 
-export const { receiveTopics, updateTopicsLikeState } = slice.actions
+export const { receiveTopics, increaseTopicsCommentCount, updateTopicsLikeState } = slice.actions
 
 export async function getTopics(config: Record<string, any>) {
     const { code, data } = await api.get<ResDataLists<Article[]>>('frontend/article/list', config)
     if (code === 200) {
-        return receiveTopics({ ...data, ...config })
+        return receiveTopics({ ...(data ?? {}), ...config })
     }
 
     return setMessage(errConfig)

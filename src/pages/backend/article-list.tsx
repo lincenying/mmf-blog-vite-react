@@ -21,11 +21,9 @@ export default function ArticleList() {
     }
 
     useMount(async () => {
-        console.log('article-list useMount: start')
         if (topics.data.length === 0) {
             await handleGetArticleList(1)
         }
-        console.log('article-list useMount: end')
     })
 
     const handleDelete = async (id: string) => {

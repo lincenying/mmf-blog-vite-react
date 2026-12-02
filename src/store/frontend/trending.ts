@@ -17,6 +17,12 @@ export const slice = createSlice({
         receiveTrending: (state, action: PayloadAction<{ data: Article[] }>) => {
             state.data = action.payload.data
         },
+        increaseTrendingCommentCount: (state, action: PayloadAction<string>) => {
+            const obj = state.data.find(item => item._id === action.payload)
+            if (obj) {
+                obj.comment_count += 1
+            }
+        },
         updateTrendingLikeState: (state, action: PayloadAction<string>) => {
             const data = state.data
             const obj = data.find(item => item._id === action.payload)
@@ -28,7 +34,7 @@ export const slice = createSlice({
     },
 })
 
-export const { receiveTrending, updateTrendingLikeState } = slice.actions
+export const { receiveTrending, increaseTrendingCommentCount, updateTrendingLikeState } = slice.actions
 
 export async function getTrending() {
     const { code, data } = await api.get<ResDataList<Article[]>>('frontend/trending', {})

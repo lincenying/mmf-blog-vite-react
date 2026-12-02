@@ -3,7 +3,7 @@ import React from 'react'
 import api from '@/api'
 import { globalState, showLoginModal, showRegisterModal } from '@/store/global'
 
-import { strlen } from '@/utils'
+import { isEmail, strlen } from '@/utils'
 
 export default function SignUp() {
     const dispatch = useDispatch()
@@ -23,6 +23,10 @@ export default function SignUp() {
     const handleRegister = useLockFn(async () => {
         if (!state.username || !state.password || !state.email) {
             return setMessage('请将表单填写完整!')
+        }
+
+        else if (!isEmail(state.email)) {
+            return setMessage('邮箱格式错误!')
         }
 
         else if (strlen(state.username) < 4) {

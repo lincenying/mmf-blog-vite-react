@@ -5,7 +5,8 @@ import api from '@/api'
 import AInput from '@/components/a-input'
 
 import Account from '@/components/aside-account'
-import { globalState, setCookis } from '@/store/global'
+import { globalState, setCookies } from '@/store/global'
+import { isEmail } from '@/utils'
 
 export default function UserAccount() {
     const dispatch = useDispatch()
@@ -27,18 +28,15 @@ export default function UserAccount() {
     }
 
     useMount(async () => {
-        console.log('user-account useMount: start')
         await getUser()
-        console.log('user-account useMount: end')
     })
 
     const handleModify = useLockFn(async () => {
-        const reg = /^[\w\-.]+@[\w-]+\.[\w-]+$/
         if (!state.email) {
             return setMessage('请填写邮箱地址!')
         }
 
-        else if (!reg.test(state.email)) {
+        else if (!isEmail(state.email)) {
             return setMessage('邮箱格式错误!')
         }
 
@@ -49,7 +47,7 @@ export default function UserAccount() {
 
         if (code === 200) {
             setMessage({ type: 'success', content: message })
-            dispatch(setCookis({
+            dispatch(setCookies({
                 ...global.cookies,
                 useremail: state.email,
             }))

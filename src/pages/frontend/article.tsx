@@ -7,7 +7,7 @@ import Trending from '@/components/aside-trending'
 import Comment from '@/components/frontend-comment'
 import Actions from '@/components/item-actions'
 
-import { articleState, getArticleItem } from '@/store/frontend/article'
+import { articleState, getArticleItem, receiveArticleItem } from '@/store/frontend/article'
 import { getTrending, trendingState } from '@/store/frontend/trending'
 import { categoryState, getCategoryList } from '@/store/global/category'
 
@@ -15,7 +15,16 @@ function addTarget(content: string) {
     if (!content) {
         return ''
     }
-    return content.replace(/<a(.*?)href=/g, '<a$1target="_blank" href=')
+    return content.replace(/<a\b([^>]*)>/gi, (_match, attrs: string) => {
+        let next = attrs
+        if (!/\btarget=/i.test(next)) {
+            next += ' target="_blank"'
+        }
+        if (!/\brel=/i.test(next)) {
+            next += ' rel="noopener noreferrer"'
+        }
+        return `<a${next}>`
+    })
 }
 
 export default function Article() {
@@ -28,12 +37,16 @@ export default function Article() {
     const category = useSelector(categoryState)
     const trending = useSelector(trendingState)
     const dispatch = useDispatch()
+    const [failed, setFailed] = useState(false)
 
     useMount(async () => {
-        console.log('article useMount: start')
         window.scrollTo(0, 0)
         if (article.pathname !== location.pathname) {
-            dispatch(await getArticleItem({ id, pathname }))
+            const action = await getArticleItem({ id, pathname })
+            dispatch(action)
+            if (action.type !== receiveArticleItem.type) {
+                setFailed(true)
+            }
         }
         if (category.lists.length === 0) {
             dispatch(await getCategoryList())
@@ -41,12 +54,20 @@ export default function Article() {
         if (trending.data.length === 0) {
             dispatch(await getTrending())
         }
-        console.log('article useMount: end')
     })
 
     let html
 
-    if (!article.isLoad || pathname !== article.pathname) {
+    if (failed && pathname !== article.pathname) {
+        html = (
+            <div className="main-left">
+                <div className="card card-answer">
+                    <div className="answer-content">文章加载失败, 请稍后重试</div>
+                </div>
+            </div>
+        )
+    }
+    else if (!article.isLoad || pathname !== article.pathname) {
         html = (
             <div className="main-left">
                 <div className="card card-answer">

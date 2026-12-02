@@ -56,7 +56,8 @@ function Comment() {
         return `https://fdn.geekzu.org/avatar/${md5(email)}?s=256&d=identicon&r=g`
     }
 
-    const html = comment.data.map((item) => {
+    const matched = comment.pathname === pathname
+    const html = (matched ? comment.data : []).map((item) => {
         const btns = item.is_delete ? (
             <a href={undefined} onClick={handleRecover.bind(null, item._id)}>恢复</a>
         ) : (
@@ -82,7 +83,7 @@ function Comment() {
         )
     })
 
-    const next = comment.hasNext ? (
+    const next = matched && comment.hasNext ? (
         <div className="settings-footer">
             {' '}
             <a className="admin-load-more" href={undefined} onClick={handleLoadMore}>
@@ -95,7 +96,7 @@ function Comment() {
     return (
         <div className="card">
             <div className="comments">
-                <div className="comment-items-wrap">{html}</div>
+                <div className="comment-items-wrap">{matched ? html : '加载中...'}</div>
                 {next}
             </div>
         </div>

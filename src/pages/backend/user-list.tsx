@@ -21,11 +21,9 @@ function UserList() {
     }
 
     useMount(async () => {
-        console.log('user-list useMount: start')
         if (user.lists.data.length === 0) {
             await getUserListFunc(1)
         }
-        console.log('user-list useMount: end')
     })
 
     const handleRecover = async (id: string) => {

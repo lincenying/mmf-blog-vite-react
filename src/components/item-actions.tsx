@@ -7,6 +7,7 @@ import api from '@/api'
 
 import { updateArticleLikeState } from '@/store/frontend/article'
 import { updateTopicsLikeState } from '@/store/frontend/topics'
+import { updateTrendingLikeState } from '@/store/frontend/trending'
 import { globalState, showLoginModal } from '@/store/global'
 import { setMessage } from '@/utils'
 
@@ -31,7 +32,7 @@ export default function ItemActions(props: { readonly item: Article }) {
             setMessage({ type: 'success', content: message })
             dispatch(updateTopicsLikeState(item._id))
             dispatch(updateArticleLikeState(item._id))
-            // dispatch({type: 'updateTrendingLikeState', payload: item._id})
+            dispatch(updateTrendingLikeState(item._id))
         }
     })
     const handleShare = () => {

@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 
 function AsideCategory(props: { readonly payload: Category[] }) {
     const { payload } = props
-    const html = payload.map((item) => {
+    const html = payload.filter(item => item.is_delete !== 1).map((item) => {
         return (
             <Link className="topic-item" key={item._id} to={`/category/${item._id}`}>
                 <span className="avatar-link">

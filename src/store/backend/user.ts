@@ -5,6 +5,7 @@ import type { User, UserStore, UserStoreItem } from '@/types'
 import { createSlice } from '@reduxjs/toolkit'
 import api from '@/api'
 import { errConfig, setMessage } from '../global'
+import { mergePagedList } from '../paged-list'
 
 const initialState: UserStore = {
     lists: {
@@ -21,23 +22,15 @@ const initialState: UserStore = {
 }
 
 const reducers = {
-    receive: (state: UserStore, action: PayloadAction<Record<string, any>>) => {
+    receive: (state: UserStore, action: PayloadAction<{ list?: User[], pathname?: string, hasNext?: number | boolean, hasPrev?: number | boolean, page?: number }>) => {
         const { list, pathname, hasNext, hasPrev, page } = action.payload
-        let data
-        if (page === 1) {
-            data = [].concat(list)
-        }
-
-        else {
-            data = state.lists.data.concat(list)
-        }
-
+        const merged = mergePagedList(state.lists.data, { list, page })
         state.lists = {
-            data,
-            hasNext,
-            hasPrev,
-            page: page + 1,
-            pathname,
+            data: merged.data,
+            hasNext: hasNext ? 1 : 0,
+            hasPrev: hasPrev ? 1 : 0,
+            page: merged.page,
+            pathname: pathname || '',
         }
     },
     insert: (state: UserStore, action: PayloadAction<UserStoreItem>) => {
@@ -85,7 +78,7 @@ export const {
 export async function getUserList(config: Record<string, any>) {
     const { code, data } = await api.get<ResDataLists<User[]>>('backend/user/list', config)
     if (code === 200) {
-        return receiveBackendUser({ ...data, ...config })
+        return receiveBackendUser({ ...(data ?? {}), ...config })
     }
 
     return setMessage(errConfig)

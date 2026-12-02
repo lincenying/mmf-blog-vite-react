@@ -6,7 +6,7 @@
 
 
 # 使用官方的 Node.js 镜像作为基础镜像
-FROM node:22-alpine AS build-stage
+FROM node:24-alpine AS build-stage
 
 WORKDIR /app
 

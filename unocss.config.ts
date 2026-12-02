@@ -1,55 +1,33 @@
-import { defineConfig, presetAttributify, presetIcons, presetUno, transformerDirectives, transformerVariantGroup } from 'unocss'
+import { webConfig } from '@lincy/unocss-base-config'
 
-export default defineConfig({
+const base = webConfig('wind3', { preflight: 'on-demand' })
+
+export default {
+    ...base,
+    theme: {
+        ...base.theme,
+        colors: {
+            ...(base.theme as { colors?: Record<string, unknown> })?.colors,
+            primary: {
+                50: '#eff6ff',
+                100: '#dbeafe',
+                200: '#bfdbfe',
+                300: '#93c5fd',
+                400: '#60a5fa',
+                500: '#3b82f6',
+                600: '#2563eb',
+                700: '#1d4ed8',
+                800: '#1e40af',
+                900: '#1e3a8a',
+            },
+        },
+    },
     shortcuts: [
-        ['btn', 'px-8px py-1px rounded inline-block bg-hex-3aced5ff text-white text-13px cursor-pointer !outline-none hover:bg-hex-3aced5ee disabled:cursor-default disabled:bg-gray-600 disabled:opacity-50'],
-        ['icon-btn', 'inline-block cursor-pointer select-none opacity-75 transition duration-200 ease-in-out hover:opacity-100 hover:text-hex-3aced5dd'],
-        ['flex--c', 'flex justify-start items-center'],
-        ['flex-c-', 'flex justify-center items-stretch'],
-        ['flex-cc', 'flex justify-center items-center'],
-        ['flex-bc', 'flex justify-between items-center'],
-        ['flex-ac', 'flex justify-around items-center'],
-        ['canvas', 'absolute top-0 left-0 w-full h-full'],
-        ['line-1', 'text-truncate'],
-        ['line-2', 'text-truncate line-clamp-2'],
-        ['line-3', 'text-truncate line-clamp-3'],
-        ['line-4', 'text-truncate line-clamp-4'],
+        ...(Array.isArray(base.shortcuts) ? base.shortcuts : []),
+        {
+            'shadow-card': 'shadow-[0_1px_3px_0_rgba(16,42,100,0.04),0_4px_16px_-2px_rgba(16,42,100,0.06)]',
+            'shadow-card-hover': 'shadow-[0_4px_12px_0_rgba(16,42,100,0.06),0_12px_32px_-4px_rgba(16,42,100,0.10)]',
+            'shadow-soft': 'shadow-[0_2px_8px_rgba(16,42,100,0.05)]',
+        },
     ],
-    presets: [
-        /**
-         * 默认预设
-         * @see https://unocss.dev/presets/uno
-         */
-        presetUno(),
-        /**
-         * 开启属性模式
-         * @see https://unocss.dev/presets/attributify
-         * @example <div text="sm white" font="mono light"></div>
-         */
-        presetAttributify(),
-        /**
-         * 开启自定义图标模式
-         * @see https://unocss.dev/presets/icons
-         * @example <div i-<collection>-<icon></div>
-         */
-        presetIcons({
-            prefix: 'i-',
-        }),
-    ],
-    transformers: [
-        /**
-         * 启用 --uno: 功能
-         * @see https://unocss.dev/transformers/directives
-         * @example .custom-div { --uno: text-center my-0 font-medium; }
-         */
-        transformerDirectives(),
-        /**
-         * 启用 () 分组功能
-         * @see https://unocss.dev/transformers/variant-group
-         * @example <div class="hover:(bg-gray-400 font-medium) font-(light mono)"/>
-         */
-        transformerVariantGroup(),
-    ],
-    safelist: 'svg-text1 svg-text2'.split(' '),
-    rules: [],
-})
+}

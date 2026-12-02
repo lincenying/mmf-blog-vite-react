@@ -8,7 +8,7 @@ import Trending from '@/components/aside-trending'
 import TopicsItem from '@/components/topics-item'
 import TopicsItemNone from '@/components/topics-item-none'
 
-import { getTopics, topicsState } from '@/store/frontend/topics'
+import { getTopics, receiveTopics, topicsState } from '@/store/frontend/topics'
 import { getTrending, trendingState } from '@/store/frontend/trending'
 import { categoryState, getCategoryList } from '@/store/global/category'
 
@@ -26,10 +26,15 @@ export default function Topics() {
     const [state, setState] = useSetState({
         scrollTop: 0,
         loading: false,
+        failed: false,
     })
 
     const handlefetchPosts = async (page = 1) => {
-        dispatch(await getTopics({ id, key, by, pathname, page }))
+        const action = await getTopics({ id, key, by, pathname, page })
+        dispatch(action)
+        if (page === 1 && action.type !== receiveTopics.type) {
+            setState({ failed: true })
+        }
     }
 
     const handleLoadMore = async () => {
@@ -54,13 +59,7 @@ export default function Topics() {
         },
     )
 
-    useUnmount(() => {
-        // const scrollTop = Math.max(window.pageYOffset, document.documentElement.scrollTop, document.body.scrollTop)
-        // if (scrollTop > 0 && ls.get(pathname) === null) ls.set(pathname, scrollTop)
-    })
-
     useMount(async () => {
-        console.log('topics useMount: start')
         const pathname = firstPathname.current
 
         if (topics.pathname !== firstPathname.current) {
@@ -80,21 +79,24 @@ export default function Topics() {
                 window.scrollTo(0, scrollTop)
             }
         }
-        console.log('topics useMount: end')
     })
 
     useUpdateEffect(() => {
-        console.log('topics useUpdateEffect:')
-        console.log(topics.pathname, location.pathname)
         if (topics.pathname !== location.pathname) {
+            setState({ failed: false })
             handlefetchPosts()
         }
     }, [location.pathname])
 
-    useWhyDidYouUpdate('topicsComponent', { location, topics, category, trending })
-
     let html
-    if (!topics.pathname) {
+    if (!topics.pathname && state.failed) {
+        html = (
+            <div className="home-feeds cards-wrap">
+                <TopicsItemNone>文章加载失败, 请稍后重试</TopicsItemNone>
+            </div>
+        )
+    }
+    else if (!topics.pathname) {
         html = (
             <div className="home-feeds cards-wrap">
                 <TopicsItemNone>加载中, 请稍等...</TopicsItemNone>

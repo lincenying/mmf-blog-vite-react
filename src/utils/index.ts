@@ -20,6 +20,17 @@ export function setMessage(config: Message | string) {
     toastr[type](content)
 }
 
+const EMAIL_RE = /^[\w\-.]+@[\w-]+\.[\w-]+$/
+
+/**
+ * 校验邮箱格式
+ * @param value 邮箱字符串
+ * @returns 是否为合法邮箱
+ */
+export function isEmail(value: string) {
+    return EMAIL_RE.test(value)
+}
+
 export function strlen(str: string) {
     let charCode = -1
     const len = str.length

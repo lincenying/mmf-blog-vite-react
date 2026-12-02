@@ -6,8 +6,6 @@ import { BrowserRouter } from 'react-router'
 import Root from './pages/app'
 import store from './store'
 
-console.log(`当前环境: ${import.meta.env.VITE_APP_ENV}`)
-
 createRoot(document.getElementById('root')!).render(
     <Provider store={store}>
         <BrowserRouter>

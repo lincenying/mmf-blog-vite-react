@@ -1,5 +1,4 @@
 import { configureStore } from '@reduxjs/toolkit'
-import { routerReducer } from 'react-router-redux'
 
 import backendAdmin from './backend/admin'
 import backendArticle from './backend/article'
@@ -22,7 +21,6 @@ const store = configureStore({
         backendAdmin,
         backendArticle,
         backendUser,
-        routing: routerReducer,
     },
 })
 

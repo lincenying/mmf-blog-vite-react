@@ -4,9 +4,12 @@ import React, { useState } from 'react'
 import api from '@/api'
 import Avatar from '@/components/avatar'
 
+import { increaseArticleCommentCount } from '@/store/frontend/article'
+import { increaseTopicsCommentCount } from '@/store/frontend/topics'
+import { increaseTrendingCommentCount } from '@/store/frontend/trending'
 import { globalState, showLoginModal } from '@/store/global'
 
-import { commentState, getCommentList, insertCommentItem } from '@/store/global/comment'
+import { commentState, getCommentList, insertCommentItem, receiveCommentList } from '@/store/global/comment'
 
 export default function FrontendComment() {
     const location = useLocation()
@@ -20,6 +23,7 @@ export default function FrontendComment() {
     const dispatch = useDispatch()
 
     const [loading, setLoading] = useState(false)
+    const [failed, setFailed] = useState(false)
     const [content, setContent] = useState('')
 
     const handleGetComment = async (page: number) => {
@@ -28,7 +32,11 @@ export default function FrontendComment() {
         }
         setLoading(true)
         page = page || comment.page
-        dispatch(await getCommentList({ id, pathname, limit: 10, page }))
+        const action = await getCommentList({ id, pathname, limit: 10, page })
+        dispatch(action)
+        if (page === 1 && action.type !== receiveCommentList.type) {
+            setFailed(true)
+        }
         setLoading(false)
     }
 
@@ -49,12 +57,12 @@ export default function FrontendComment() {
             setMessage('请先登录!')
             dispatch(showLoginModal(true))
         }
-        else if (content === '') {
+        else if (content.trim() === '') {
             setMessage('请输入评论内容!')
         }
         else {
             const { code, data } = await api.post<Comment>('frontend/comment/insert', {
-                content,
+                content: content.trim(),
                 id,
             })
             if (code === 200) {
@@ -64,6 +72,11 @@ export default function FrontendComment() {
                     type: 'success',
                 })
                 dispatch(insertCommentItem(data))
+                dispatch(increaseArticleCommentCount())
+                if (id) {
+                    dispatch(increaseTopicsCommentCount(id))
+                    dispatch(increaseTrendingCommentCount(id))
+                }
             }
         }
     })
@@ -74,7 +87,8 @@ export default function FrontendComment() {
         content.focus()
     }
 
-    const html = comment.data.map((item) => {
+    const matched = comment.pathname === pathname
+    const html = (matched ? comment.data : []).filter(item => item.is_delete !== 1).map((item) => {
         return (
             <div className="comment-item" key={item._id}>
                 <a className="comment-author-avatar-link" href={undefined}>
@@ -97,7 +111,7 @@ export default function FrontendComment() {
             </div>
         )
     })
-    const hasNext = comment.hasNext ? (
+    const hasNext = matched && comment.hasNext ? (
         <div className="load-more-wrap">
             {' '}
             <a className="comments-load-more" href={undefined} onClick={handleLoadMore}>
@@ -129,7 +143,7 @@ export default function FrontendComment() {
                         </a>
                     </div>
                 </div>
-                <div className="comment-items-wrap">{html}</div>
+                <div className="comment-items-wrap">{matched ? html : (failed ? '评论加载失败, 请稍后重试' : '加载中...')}</div>
                 {hasNext}
             </div>
         </div>

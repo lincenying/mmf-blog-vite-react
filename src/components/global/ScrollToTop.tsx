@@ -6,21 +6,16 @@ interface Props {
 }
 
 export default function ScrollToTop(props: Props) {
-    const location = useLocation()
-    const pathname = location.pathname
-    const mounting = useRef(true)
-    const firstPathname = useRef(pathname)
+    const { pathname } = useLocation()
+    const isFirst = useRef(true)
 
     useEffect(() => {
-        if (mounting.current) {
-            mounting.current = false
-            console.log('componentDidMount')
+        if (isFirst.current) {
+            isFirst.current = false
             return
         }
-        if (firstPathname.current !== location.pathname) {
-            window.scrollTo(0, 0)
-        }
-    })
+        window.scrollTo(0, 0)
+    }, [pathname])
 
     return props.children
 }

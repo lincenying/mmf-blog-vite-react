@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Link, NavLink } from 'react-router'
 
 import Avatar from '@/components/avatar'
@@ -10,16 +10,19 @@ export default function Navigation() {
     const global = useSelector(globalState)
     const dispatch = useDispatch()
 
-    const [isLogin] = useState(!!global.cookies.user)
+    const isLogin = !!global.cookies.user
 
     const handleLogin = () => {
         dispatch(showLoginModal(true))
     }
 
-    const handleSearch = (e: any) => {
-        const key = e.target.value
-        if (e.keyCode === 13 && key !== '') {
-            navigate(`/search/${key}`)
+    const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key !== 'Enter') {
+            return
+        }
+        const key = e.currentTarget.value.trim()
+        if (key) {
+            navigate(`/search/${encodeURIComponent(key)}`)
         }
     }
 

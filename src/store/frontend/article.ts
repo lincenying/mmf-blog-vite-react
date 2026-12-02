@@ -18,6 +18,11 @@ const reducers = {
         state.pathname = action.payload.pathname
         state.isLoad = true
     },
+    increaseArticleCommentCount: (state: ArticleItemConfig) => {
+        if (state.data) {
+            state.data.comment_count += 1
+        }
+    },
     updateArticleLikeState: (state: ArticleItemConfig, action: PayloadAction<string>) => {
         if (state.data?._id === action.payload) {
             const { like, like_status } = state.data
@@ -36,7 +41,7 @@ export const slice = createSlice({
     reducers,
 })
 
-export const { receiveArticleItem, updateArticleLikeState } = slice.actions
+export const { receiveArticleItem, increaseArticleCommentCount, updateArticleLikeState } = slice.actions
 
 export async function getArticleItem(config: Record<string, any>) {
     const { code, data } = await api.get<Article>('frontend/article/item', config)

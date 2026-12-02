@@ -20,17 +20,21 @@ function UserModify() {
     })
 
     useMount(async () => {
-        console.log('admin-modify useMount: start')
         dispatch(await getUserItem({ id: params.id }))
-        console.log('admin-modify useMount: end')
     })
 
     const prevUser = usePrevious(user)
 
     useUpdateEffect(() => {
-        const { username, email } = user.item.data!
-        if (prevUser?.item.data?.username !== username) {
-            setState({ username, email })
+        const data = user.item.data
+        if (!data) {
+            return
+        }
+        if (prevUser?.item.data?.username !== data.username) {
+            setState({
+                username: data.username,
+                email: data.email,
+            })
         }
     }, [user])
 

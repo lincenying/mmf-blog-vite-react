@@ -7,7 +7,7 @@ import api from '@/api'
 import AInput from '@/components/a-input'
 import { insertCategoryItem } from '@/store/global/category'
 
-function CategoryModify() {
+function CategoryInsert() {
     const navigate = useNavigate()
     const dispatch = useDispatch()
 
@@ -61,4 +61,4 @@ function CategoryModify() {
         </div>
     )
 }
-export default CategoryModify
+export default CategoryInsert

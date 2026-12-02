@@ -22,11 +22,9 @@ export default function AdminList() {
     }
 
     useMount(async () => {
-        console.log('admin-list useMount: start')
         if (admin.lists.data.length === 0) {
             await getAdminListFunc(1)
         }
-        console.log('admin-list useMount: end')
     })
 
     const handleDelete = async (id: string) => {

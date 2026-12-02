@@ -5,6 +5,7 @@ import type { AdminStore, AdminStoreItem, User } from '@/types'
 import { createSlice } from '@reduxjs/toolkit'
 import api from '@/api'
 import { errConfig, setMessage } from '../global'
+import { mergePagedList } from '../paged-list'
 
 const initialState: AdminStore = {
     lists: {
@@ -25,23 +26,15 @@ export const slice = createSlice({
     initialState,
     reducers: {
         /** 接收管理员列表 */
-        receiveAdminList: (state, action: PayloadAction<Record<string, any>>) => {
+        receiveAdminList: (state, action: PayloadAction<{ list?: User[], pathname?: string, hasNext?: number | boolean, hasPrev?: number | boolean, page?: number }>) => {
             const { list, pathname, hasNext, hasPrev, page } = action.payload
-            let data
-            if (page === 1) {
-                data = [].concat(list)
-            }
-
-            else {
-                data = state.lists.data.concat(list)
-            }
-
+            const merged = mergePagedList(state.lists.data, { list, page })
             state.lists = {
-                data,
-                hasNext,
-                hasPrev,
-                page: page + 1,
-                pathname,
+                data: merged.data,
+                hasNext: hasNext ? 1 : 0,
+                hasPrev: hasPrev ? 1 : 0,
+                page: merged.page,
+                pathname: pathname || '',
             }
         },
         receiveAdminItem: (state, action: PayloadAction<AdminStoreItem>) => {
@@ -83,7 +76,7 @@ export const { receiveAdminList, receiveAdminItem, updateAdminItem, deleteAdmin,
 export async function getAdminList(config: Record<string, any>) {
     const { code, data } = await api.get<ResDataLists<User[]>>('backend/admin/list', config)
     if (code === 200) {
-        return receiveAdminList({ ...data, ...config })
+        return receiveAdminList({ ...(data ?? {}), ...config })
     }
 
     return setMessage(errConfig)

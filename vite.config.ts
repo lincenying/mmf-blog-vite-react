@@ -8,7 +8,7 @@ import AutoImport from 'unplugin-auto-import/vite'
 import { defineConfig, loadEnv } from 'vite'
 import vitePluginImportus from 'vite-plugin-importus'
 
-import pwaConfig from './vite.config.pwa'
+import pwaConfig from './vite.config.pwa.ts'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {

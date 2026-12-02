@@ -1,6 +1,6 @@
 import React from 'react'
-import SignIn from '@/components/sign-in.jsx'
-import SignUp from '@/components/sign-up.jsx'
+import SignIn from '@/components/sign-in'
+import SignUp from '@/components/sign-up'
 
 function Sign() {
     const location = useLocation()

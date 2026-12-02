@@ -8,7 +8,7 @@ import AInput from '@/components/a-input'
 import { updateBackendArticle } from '@/store/backend/article'
 import { categoryState, getCategoryList } from '@/store/global/category'
 
-export default function ArticleInsert() {
+export default function ArticleModify() {
     const params = useParams()
     const navigate = useNavigate()
     const dispatch = useDispatch()

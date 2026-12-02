@@ -19,9 +19,7 @@ function CategoryModify() {
     })
 
     useMount(async () => {
-        console.log('category-modify useMount: start')
         dispatch(await getCategoryItem({ id: params.id }))
-        console.log('category-modify useMount: end')
     })
 
     const prevCategory = usePrevious(category)

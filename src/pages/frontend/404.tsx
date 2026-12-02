@@ -3,16 +3,14 @@ import React from 'react'
 import Trending from '@/components/aside-trending'
 import { getTrending, trendingState } from '@/store/frontend/trending'
 
-export default function About() {
+export default function NotFound() {
     const trending = useSelector(trendingState)
     const dispatch = useDispatch()
 
     useMount(async () => {
-        console.log('404 useMount: start')
         if (trending.data.length === 0) {
             dispatch(await getTrending())
         }
-        console.log('404 useMount: end')
     })
 
     return (

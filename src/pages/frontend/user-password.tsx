@@ -3,6 +3,7 @@ import React from 'react'
 import api from '@/api'
 import AInput from '@/components/a-input'
 import Account from '@/components/aside-account'
+import { strlen } from '@/utils'
 
 export default function UserPassword() {
     const [state, setState] = useSetState({
@@ -14,6 +15,10 @@ export default function UserPassword() {
     const handleModify = useLockFn(async () => {
         if (!state.password || !state.old_password || !state.re_password) {
             return setMessage('请将表单填写完整!')
+        }
+
+        else if (strlen(state.password) < 8) {
+            return setMessage('密码长度至少 8 位!')
         }
 
         else if (state.password !== state.re_password) {

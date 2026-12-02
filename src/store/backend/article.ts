@@ -5,6 +5,7 @@ import type { Article, ArticleStoreList } from '@/types'
 import { createSlice } from '@reduxjs/toolkit'
 import api from '@/api'
 import { errConfig, setMessage } from '../global'
+import { mergePagedList } from '../paged-list'
 
 const initialState: {
     lists: ArticleStoreList
@@ -22,23 +23,15 @@ export const slice = createSlice({
     name: 'backendArticle',
     initialState,
     reducers: {
-        receive: (state, action: PayloadAction<Record<string, any>>) => {
+        receive: (state, action: PayloadAction<{ list?: Article[], pathname?: string, hasNext?: number | boolean, hasPrev?: number | boolean, page?: number }>) => {
             const { list, pathname, hasNext, hasPrev, page } = action.payload
-            let data
-            if (page === 1) {
-                data = [].concat(list)
-            }
-
-            else {
-                data = state.lists.data.concat(list)
-            }
-
+            const merged = mergePagedList(state.lists.data, { list, page })
             state.lists = {
-                data,
-                hasNext,
-                hasPrev,
-                page: page + 1,
-                pathname,
+                data: merged.data,
+                hasNext: hasNext ? 1 : 0,
+                hasPrev: hasPrev ? 1 : 0,
+                page: merged.page,
+                pathname: pathname || '',
             }
         },
         insert: (state, action: PayloadAction<Article>) => {
@@ -80,7 +73,7 @@ export const {
 export async function getArticleList(config: Record<string, any>) {
     const { code, data } = await api.get<ResDataLists<Article[]>>('backend/article/list', config)
     if (code === 200) {
-        return receiveBackendArticle({ ...data, ...config })
+        return receiveBackendArticle({ ...(data ?? {}), ...config })
     }
 
     return setMessage(errConfig)
