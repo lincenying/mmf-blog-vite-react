@@ -3,11 +3,13 @@ import React from 'react'
 import api from '@/api'
 
 import AInput from '@/components/a-input'
-import { readCookies, receiveCookies } from '@/store/global'
+import { globalState, setCookies } from '@/store/global'
+import { syncBackendSession } from '@/store/global/auth'
 
 export default function Login() {
     const navigate = useNavigate()
     const dispatch = useDispatch()
+    const global = useSelector(globalState)
     const [state, setState] = useSetState({
         username: '',
         password: '',
@@ -18,10 +20,21 @@ export default function Login() {
             return setMessage('请输入用户名和密码!')
         }
 
-        const { code, data } = await api.post<string>('backend/admin/login', state)
-        if (data && code === 200) {
-            dispatch(receiveCookies(readCookies()))
+        const { code } = await api.post<string>('backend/admin/login', state)
+        if (code === 200) {
+            dispatch(setCookies({ b_user: '1' }))
             navigate('/backend/article/list')
+        }
+    })
+
+    useMount(async () => {
+        if (global.cookies.b_user) {
+            navigate('/backend/article/list', { replace: true })
+            return
+        }
+        const loggedIn = await syncBackendSession(dispatch)
+        if (loggedIn) {
+            navigate('/backend/article/list', { replace: true })
         }
     })
 

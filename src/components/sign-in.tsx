@@ -2,7 +2,8 @@ import React from 'react'
 
 import api from '@/api'
 
-import { globalState, showLoginModal, showRegisterModal } from '@/store/global'
+import { globalState, setCookies, showLoginModal, showRegisterModal } from '@/store/global'
+import { syncFrontendSession, toUserSession } from '@/store/global/auth'
 
 export default function SignIn() {
     const dispatch = useDispatch()
@@ -18,12 +19,12 @@ export default function SignIn() {
             setMessage('请将表单填写完整!')
             return
         }
-        const { code, message } = await api.post('frontend/user/login', state)
+        const { code, data, message } = await api.post('frontend/user/login', state)
         if (code === 200) {
+            dispatch(setCookies(toUserSession(data, state.username)))
+            await syncFrontendSession(dispatch)
             setMessage({ type: 'success', content: message })
-            setTimeout(() => {
-                window.location.reload()
-            }, 500)
+            dispatch(showLoginModal(false))
         }
     }
     const handleRegister = () => {

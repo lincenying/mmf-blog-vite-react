@@ -3,11 +3,23 @@ import axios from 'axios'
 import NProgress from 'nprogress'
 import qs from 'qs'
 import { setMessage } from '@/utils'
+import { loadAuthSession, saveAuthSession } from '@/utils/session'
 import config from './config'
+
+declare module 'axios' {
+    interface AxiosRequestConfig {
+        /** 为 true 时不弹错误、不因登录失效跳转，用于启动时确认 HttpOnly 会话 */
+        quiet?: boolean
+    }
+}
+
+axios.defaults.withCredentials = true
 
 axios.interceptors.request.use(
     (requestConfig) => {
-        NProgress.start()
+        if (!requestConfig.quiet) {
+            NProgress.start()
+        }
         return requestConfig
     },
     error => Promise.reject(error),
@@ -32,7 +44,9 @@ function fallbackBody(message: string) {
 }
 
 function checkStatus(response?: AxiosResponse) {
-    NProgress.done()
+    if (!response?.config?.quiet) {
+        NProgress.done()
+    }
     if (!response) {
         return { data: fallbackBody('网络异常，请稍后重试') }
     }
@@ -48,18 +62,25 @@ function checkStatus(response?: AxiosResponse) {
     }
 }
 
-function checkCode(res: { data?: unknown }) {
+function checkCode(res: { data?: unknown }, quiet = false) {
     const body = res?.data
     if (!body || typeof body !== 'object' || !('code' in body)) {
         const message = '接口返回异常'
-        setMessage(message)
+        if (!quiet) {
+            setMessage(message)
+        }
         return fallbackBody(message)
     }
     const result = body as ResData<unknown>
+    if (quiet) {
+        return result
+    }
     if (result.code === -500) {
+        saveAuthSession(loadAuthSession(), { b_user: '' })
         window.location.href = '/backend'
     }
     else if (result.code === -400) {
+        saveAuthSession(loadAuthSession(), { user: '', userid: '', username: '', useremail: '' })
         window.location.href = '/'
     }
     else if (result.code !== 200) {
@@ -76,13 +97,14 @@ function checkCode(res: { data?: unknown }) {
 async function request<T>(options: AxiosRequestConfig): Promise<ResData<T>> {
     try {
         const response = await axios(options)
-        return checkCode(checkStatus(response)) as ResData<T>
+        return checkCode(checkStatus(response), options.quiet) as ResData<T>
     }
     catch {
-        NProgress.done()
-        const message = '网络异常，请稍后重试'
-        setMessage(message)
-        return fallbackBody(message) as ResData<T>
+        if (!options.quiet) {
+            NProgress.done()
+            setMessage('网络异常，请稍后重试')
+        }
+        return fallbackBody('网络异常，请稍后重试') as ResData<T>
     }
 }
 
@@ -99,22 +121,24 @@ type API = () => ApiClientReturn
  * ```
  */
 const _api: API = () => ({
-    file(url, data) {
+    file(url, data, quiet = false) {
         return request({
             method: 'post',
             url,
             data,
+            quiet,
             timeout: config.timeout,
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
             },
         })
     },
-    post(url, data) {
+    post(url, data, quiet = false) {
         return request({
             method: 'post',
             url: config.api + url,
             data: qs.stringify(data),
+            quiet,
             timeout: config.timeout,
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
@@ -122,11 +146,12 @@ const _api: API = () => ({
             },
         })
     },
-    get(url, params) {
+    get(url, params, quiet = false) {
         return request({
             method: 'get',
             url: config.api + url,
             params,
+            quiet,
             timeout: config.timeout,
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',

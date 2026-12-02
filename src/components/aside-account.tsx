@@ -1,9 +1,17 @@
 import React from 'react'
 import { NavLink } from 'react-router'
 import api from '@/api'
+import { setCookies } from '@/store/global'
 
 function AsideAccount() {
+    const dispatch = useDispatch()
     const handleLogout = useLockFn(async () => {
+        dispatch(setCookies({
+            user: '',
+            userid: '',
+            username: '',
+            useremail: '',
+        }))
         await api.post('frontend/user/logout')
         window.location.href = '/'
     })

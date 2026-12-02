@@ -186,7 +186,10 @@ export interface CommentStore {
 }
 
 export interface UserCookies {
+    /** 前台登录标记。HttpOnly 的 user Cookie 读不到，登录后记为 1 */
     user?: string
+    /** 后台登录标记。HttpOnly 的 b_user Cookie 读不到，登录后记为 1 */
+    b_user?: string
     userid?: string
     username?: string
     useremail?: string

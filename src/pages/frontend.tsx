@@ -7,6 +7,7 @@ import Authorized from '@/components/frontend-authorized'
 import FrontendNavigation from '@/components/frontend-navigation'
 import ReloadPrompt from '@/components/reload-prompt'
 import Sign from '@/components/sign'
+import { syncFrontendSession } from '@/store/global/auth'
 import NotFound from './frontend/404'
 import About from './frontend/about'
 import Article from './frontend/article'
@@ -16,7 +17,13 @@ import userPassword from './frontend/user-password'
 
 function Frontend() {
     const location = useLocation()
+    const dispatch = useDispatch()
     const nodeRef = React.useRef(null)
+
+    useMount(() => {
+        syncFrontendSession(dispatch)
+    })
+
     return (
         <div className="frontend">
             <FrontendNavigation />
