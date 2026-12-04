@@ -1,3 +1,10 @@
+## 2026-12-04 09:50:59
+
+- 生产构建按路由动态加载前台次级页面和后台，并用 Rolldown 把 React、路由、Redux 与其余依赖拆成独立 chunk
+- 页面已通过 CDN 引入 jQuery，构建时不再把第二份 jQuery 打进业务包
+
+perf: 拆分生产包并去掉重复的 jQuery
+
 ## 2026-12-02 14:50:00
 
 - HttpOnly 的 `user` / `b_user` 不再从 `document.cookie` 读取

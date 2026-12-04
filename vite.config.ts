@@ -32,6 +32,42 @@ export default defineConfig(({ mode }) => {
         resolve: {
             alias: {
                 '@': path.join(__dirname, './src'),
+                // 页面已通过 CDN 加载 jQuery，避免 toastr 再打进一份
+                'jquery': path.join(__dirname, './src/shims/jquery.ts'),
+            },
+        },
+        build: {
+            target: 'es2022',
+            modulePreload: {
+                polyfill: false,
+            },
+            rolldownOptions: {
+                output: {
+                    codeSplitting: {
+                        groups: [
+                            {
+                                name: 'react',
+                                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                                priority: 30,
+                            },
+                            {
+                                name: 'router',
+                                test: /node_modules[\\/](react-router|react-transition-group)[\\/]/,
+                                priority: 25,
+                            },
+                            {
+                                name: 'redux',
+                                test: /node_modules[\\/](@reduxjs[\\/]toolkit|react-redux|redux|reselect|immer|use-sync-external-store)[\\/]/,
+                                priority: 20,
+                            },
+                            {
+                                name: 'vendor',
+                                test: /node_modules[\\/]/,
+                                priority: 10,
+                            },
+                        ],
+                    },
+                },
             },
         },
         plugins: [

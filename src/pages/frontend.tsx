@@ -3,17 +3,18 @@ import { Route, Routes } from 'react-router'
 import { CSSTransition, TransitionGroup } from 'react-transition-group'
 
 import Authorized from '@/components/frontend-authorized'
-
 import FrontendNavigation from '@/components/frontend-navigation'
 import ReloadPrompt from '@/components/reload-prompt'
+import RouteSuspense from '@/components/route-suspense'
 import Sign from '@/components/sign'
 import { syncFrontendSession } from '@/store/global/auth'
-import NotFound from './frontend/404'
-import About from './frontend/about'
-import Article from './frontend/article'
 import Main from './frontend/topics'
-import userAccount from './frontend/user-account'
-import userPassword from './frontend/user-password'
+
+const About = lazy(() => import('./frontend/about'))
+const Article = lazy(() => import('./frontend/article'))
+const NotFound = lazy(() => import('./frontend/404'))
+const UserAccount = lazy(() => import('./frontend/user-account'))
+const UserPassword = lazy(() => import('./frontend/user-password'))
 
 function Frontend() {
     const location = useLocation()
@@ -37,11 +38,11 @@ function Frontend() {
                         <Route element={<Main />} path="/trending/:by" />
                         <Route element={<Main />} path="/category/:id" />
                         <Route element={<Main />} path="/search/:key" />
-                        <Route element={<Article />} path="/article/:id" />
-                        <Route element={<About />} path="/about" />
-                        <Route element={<Authorized component={userAccount} />} path="/user/account" />
-                        <Route element={<Authorized component={userPassword} />} path="/user/password" />
-                        <Route element={<NotFound />} path="*" />
+                        <Route element={<RouteSuspense><Article /></RouteSuspense>} path="/article/:id" />
+                        <Route element={<RouteSuspense><About /></RouteSuspense>} path="/about" />
+                        <Route element={<RouteSuspense><Authorized component={UserAccount} /></RouteSuspense>} path="/user/account" />
+                        <Route element={<RouteSuspense><Authorized component={UserPassword} /></RouteSuspense>} path="/user/password" />
+                        <Route element={<RouteSuspense><NotFound /></RouteSuspense>} path="*" />
                     </Routes>
                 </CSSTransition>
             </TransitionGroup>

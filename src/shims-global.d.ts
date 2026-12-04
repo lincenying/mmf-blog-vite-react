@@ -69,8 +69,16 @@ declare interface ApiClientReturn {
     file: <T>(url: string, data?: Obj, quiet?: boolean) => Promise<ResData<T>>
 }
 
+interface IJQueryStatic {
+    (selector?: unknown, context?: unknown): IJQueryStatic
+    fn: Record<string, unknown>
+    extend: (...args: unknown[]) => unknown
+    each: (collection: unknown, callback: (...args: unknown[]) => unknown) => unknown
+}
+
 declare interface Window {
     $$api: ApiClientReturn
     editormd: any
     postEditor: any
+    jQuery: IJQueryStatic
 }
