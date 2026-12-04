@@ -2,7 +2,7 @@
 
 demo: [http://react.mmxiaowu.com](http://react.mmxiaowu.com)
 
-#### 说明
+## 说明
 
 本站采用 React, React-Router v4, Redux 搭建, 分成前台和后台
 
@@ -12,7 +12,7 @@ demo: [http://react.mmxiaowu.com](http://react.mmxiaowu.com)
 
 ---
 
-#### 其他版本
+## 其他版本
 
 react spa class版本: [https://github.com/lincenying/mmf-blog-react-v2](https://github.com/lincenying/mmf-blog-react-v2)
 
@@ -86,6 +86,6 @@ http://localhost:7778
 管理员登录
 http://localhost:7778/backend
 
-# LICENSE
+## LICENSE
 
 MIT

@@ -105,6 +105,7 @@
                 left: 10px;
             }
         }
+
         @media (width <= 375px) {
             padding: 0 15px;
         }
@@ -155,7 +156,7 @@
             border-radius: 4px;
         }
 
-        .navinput::placeholder {
+        .nav-search-input::placeholder {
             color: white;
         }
     }

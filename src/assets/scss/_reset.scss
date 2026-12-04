@@ -110,8 +110,7 @@ a:hover {
     text-decoration: none;
 }
 
-abbr[title],
-acronym[title] {
+abbr[title] {
     cursor: help;
 
     /* 注：1.ie6 不支持 abbr; 2.这里用了属性选择符，ie6 下无效果 */

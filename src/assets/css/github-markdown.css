@@ -29,7 +29,7 @@
     line-height: 1.6;
     color: #333;
     text-size-adjust: 100%;
-    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .markdown-body a {
@@ -74,7 +74,7 @@
         Menlo,
         Courier,
         monospace;
-    word-wrap: normal;
+    overflow-wrap: normal;
 }
 
 .markdown-body code,
@@ -88,7 +88,7 @@
     margin: 0;
     font: inherit;
     font:
-        13px/1.4 Helvetica,
+        13px / 1.4 Helvetica,
         arial,
         freesans,
         clean,
@@ -437,7 +437,7 @@
     margin: 0;
     overflow: initial;
     line-height: inherit;
-    word-wrap: normal;
+    overflow-wrap: normal;
     background-color: transparent;
     border: 0;
 }
